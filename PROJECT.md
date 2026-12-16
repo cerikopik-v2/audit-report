@@ -55,7 +55,7 @@ Audit-report/
 ├── src/
 │   ├── __init__.py
 │   ├── config.py         # Загрузка .env и конфигураций BrizConfig / SmtpConfig
-│   ├── briz_client.py    # Клиент БРИЗ (Keycloak BFF login + выгрузка данных по API)
+│   ├── briz_client.py    # Клиент БРИЗ (Keycloak BFF login + выгрузка по API, timeout=60s, 3 попытки retry)
 │   ├── models.py         # Нормализация данных, переводы статусов, расчёт сводок
 │   ├── pdf_renderer.py   # Поиск логотипа, рендер Jinja2 + печать A4 PDF через Playwright
 │   ├── mailer.py         # Прямая отправка PDF-отчёта и уведомлений об ошибках по SMTP

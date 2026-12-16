@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import html
+import http.client
 import http.cookiejar
 import json
 import re
+import socket
 import ssl
+import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,22 +19,45 @@ from typing import Any
 from .config import BrizConfig
 
 VALID_ENTITY_TYPES = ("audits", "management-tools")
+TRANSIENT_HTTP_CODES = {429, 500, 502, 503, 504}
+RETRY_BACKOFF_SECONDS = (3, 7)
 
 
 class BrizApiError(RuntimeError):
     """Raised when БРИЗ API or authentication fails."""
 
 
+class _TransientBrizError(BrizApiError):
+    """Internal marker for transient network/timeout/5xx failures eligible for retry."""
+
+
 class RecordNotFoundError(BrizApiError):
     """Raised when an audit or management tool with the requested number is not found."""
+
+
+def _is_transient_exception(exc: BaseException) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in TRANSIENT_HTTP_CODES
+    return isinstance(
+        exc,
+        (
+            urllib.error.URLError,
+            TimeoutError,
+            socket.timeout,
+            http.client.HTTPException,
+            ConnectionError,
+            OSError,
+        ),
+    )
 
 
 class BrizClient:
     """Minimal stdlib client for БРИЗ REST API behind Keycloak BFF."""
 
-    def __init__(self, config: BrizConfig, timeout: int = 30) -> None:
+    def __init__(self, config: BrizConfig, timeout: int = 60, max_retries: int = 3) -> None:
         self.config = config
         self.timeout = timeout
+        self.max_retries = max(1, max_retries)
         self._cookie_jar = http.cookiejar.CookieJar()
         ssl_ctx = ssl.create_default_context()
         if not config.ssl_verify:
@@ -46,8 +73,30 @@ class BrizClient:
         ]
         self._authenticated = False
 
+    def _retry_delay(self, attempt: int) -> int:
+        idx = min(max(attempt - 1, 0), len(RETRY_BACKOFF_SECONDS) - 1)
+        return RETRY_BACKOFF_SECONDS[idx]
+
     def login(self) -> dict[str, Any]:
         """Authenticate against Keycloak BFF and verify the /bff/user profile."""
+        for attempt in range(1, self.max_retries + 1):
+            self._cookie_jar.clear()
+            self._authenticated = False
+            try:
+                return self._login_once()
+            except _TransientBrizError as exc:
+                if attempt >= self.max_retries:
+                    raise BrizApiError(str(exc)) from exc
+                delay = self._retry_delay(attempt)
+                print(
+                    f"Временный сбой авторизации в БРИЗ (попытка {attempt}/{self.max_retries}): "
+                    f"{exc}. Повтор через {delay} с...",
+                    file=sys.stderr,
+                )
+                time.sleep(delay)
+        raise BrizApiError("Не удалось авторизоваться в БРИЗ после повторных попыток.")
+
+    def _login_once(self) -> dict[str, Any]:
         redirect_uri = urllib.parse.quote(f"{self.config.base_url}/", safe="")
         login_url = f"{self.config.base_url}/bff/login?redirect_uri={redirect_uri}"
 
@@ -55,7 +104,8 @@ class BrizClient:
             resp = self._opener.open(login_url, timeout=self.timeout)
             page = resp.read().decode("utf-8", errors="replace")
         except Exception as exc:
-            raise BrizApiError(f"Не удалось открыть страницу входа БРИЗ: {exc}") from exc
+            err_cls = _TransientBrizError if _is_transient_exception(exc) else BrizApiError
+            raise err_cls(f"Не удалось открыть страницу входа БРИЗ: {exc}") from exc
 
         match = re.search(
             r'<form[^>]+id=["\']kc-form-login["\'][^>]+action=["\']([^"\']+)["\']',
@@ -80,9 +130,11 @@ class BrizClient:
             post_resp = self._opener.open(req, timeout=self.timeout)
             post_body = post_resp.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as exc:
-            raise BrizApiError(f"Ошибка авторизации Keycloak (HTTP {exc.code}).") from exc
+            err_cls = _TransientBrizError if exc.code in TRANSIENT_HTTP_CODES else BrizApiError
+            raise err_cls(f"Ошибка авторизации Keycloak (HTTP {exc.code}).") from exc
         except Exception as exc:
-            raise BrizApiError(f"Сбой отправки учётных данных Keycloak: {exc}") from exc
+            err_cls = _TransientBrizError if _is_transient_exception(exc) else BrizApiError
+            raise err_cls(f"Сбой отправки учётных данных Keycloak: {exc}") from exc
 
         if "kc-form-login" in post_body and "Invalid username or password" in post_body:
             raise BrizApiError("Неверный логин или пароль БРИЗ (Keycloak отклонил вход).")
@@ -94,25 +146,46 @@ class BrizClient:
         return user
 
     def get_json(self, path: str, params: dict[str, Any] | None = None) -> Any:
-        """Execute a GET request and parse JSON response."""
+        """Execute a GET request with retries on transient errors and parse JSON response."""
         url = f"{self.config.base_url}{path}"
         if params:
             filtered = {k: v for k, v in params.items() if v is not None}
             if filtered:
                 url = f"{url}?{urllib.parse.urlencode(filtered, doseq=True)}"
 
-        req = urllib.request.Request(url, method="GET")
-        req.add_header("Accept", "application/json")
-        try:
-            resp = self._opener.open(req, timeout=self.timeout)
-            return json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            detail = exc.read(300).decode("utf-8", errors="replace")
-            raise BrizApiError(f"Ошибка API GET {path}: HTTP {exc.code} {detail}") from exc
-        except json.JSONDecodeError as exc:
-            raise BrizApiError(f"Некорректный JSON от {path}: {exc}") from exc
-        except Exception as exc:
-            raise BrizApiError(f"Ошибка запроса GET {path}: {exc}") from exc
+        for attempt in range(1, self.max_retries + 1):
+            req = urllib.request.Request(url, method="GET")
+            req.add_header("Accept", "application/json")
+            try:
+                resp = self._opener.open(req, timeout=self.timeout)
+                return json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                detail = exc.read(300).decode("utf-8", errors="replace")
+                if exc.code in TRANSIENT_HTTP_CODES and attempt < self.max_retries:
+                    delay = self._retry_delay(attempt)
+                    print(
+                        f"Временный сбой GET {path} (HTTP {exc.code}, попытка {attempt}/{self.max_retries}). "
+                        f"Повтор через {delay} с...",
+                        file=sys.stderr,
+                    )
+                    time.sleep(delay)
+                    continue
+                raise BrizApiError(f"Ошибка API GET {path}: HTTP {exc.code} {detail}") from exc
+            except json.JSONDecodeError as exc:
+                raise BrizApiError(f"Некорректный JSON от {path}: {exc}") from exc
+            except Exception as exc:
+                if _is_transient_exception(exc) and attempt < self.max_retries:
+                    delay = self._retry_delay(attempt)
+                    print(
+                        f"Временный сбой запроса GET {path} (попытка {attempt}/{self.max_retries}): "
+                        f"{exc}. Повтор через {delay} с...",
+                        file=sys.stderr,
+                    )
+                    time.sleep(delay)
+                    continue
+                raise BrizApiError(f"Ошибка запроса GET {path}: {exc}") from exc
+
+        raise BrizApiError(f"Ошибка запроса GET {path}: исчерпаны повторные попытки.")
 
     def get_paginated(
         self,
