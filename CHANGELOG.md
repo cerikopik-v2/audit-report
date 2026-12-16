@@ -1,5 +1,25 @@
 # Журнал изменений (CHANGELOG)
 
+## 2026-12-16 — Перевод WordPress-плагина в локальный режим (убран из Git)
+
+### Изменено
+- Папка `wordpress/`, `scripts/build_wp_plugin_zip.py` и `tests/wp_plugin_smoke.php` сняты с отслеживания Git (`git rm --cached`) и добавлены в `.gitignore` — файлы сохранены локально на диске, а в GitHub-репозитории остаётся только Python-генератор PDF.
+- Удалён `.github/workflows/lint-wp-plugin.yml`.
+- Обновлены `PROJECT.md`, `DEPLOY.md`, `NEXT-SESSION.md` и `CHANGELOG.md`.
+
+## 2026-12-16 — Плагин WordPress v1.0.2: правки UI формы и подтверждение сквозного запуска P1
+
+### Проверено
+- Подтверждён полный сквозной сценарий **P1** на `https://life.burservis.ru`: плагин активирован, подключение к GitHub подтверждено, шорткод `[briz_audit_report]` запущен из интерфейса портала, PDF-отчёт сформирован в GitHub Actions и успешно доставлен на почту.
+
+### Изменено
+- В `wordpress/briz-audit-report/briz-audit-report.php` (версия `1.0.2` для сброса кэша стилей) и `readme.txt`:
+  - Заголовок шага 1 изменён с `1. Раздел в БРИЗ` на `1. Выберите тип проверки` (обновлён также подзаголовок формы и сообщение валидации).
+- В `wordpress/briz-audit-report/assets/form.css`:
+  - Стили кнопки отправки (`.briz-report-card .briz-report-form button.briz-report-submit[type="submit"]`) изолированы от стилей темы WordPress: гарантировано выравнивание текста по центру (`display: flex`, `justify-content: center`, `align-items: center`), фиксированный фирменный фон `#ce0e2d` / `#ad0b25` (hover) / `#8f091e` (active) и белый текст `#ffffff` во всех состояниях.
+- Пересобран POSIX-архив `wordpress/briz-audit-report.zip` через `python scripts/build_wp_plugin_zip.py`.
+- Обновлены `NEXT-SESSION.md` и `CHANGELOG.md`.
+
 ## 2026-12-16 — Исправление упаковки WordPress-плагина (POSIX ZIP), усиление под PHP 8.5 и CI-проверки
 
 ### Исправлено

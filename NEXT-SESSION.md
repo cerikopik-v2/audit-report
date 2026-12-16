@@ -13,21 +13,19 @@
 2. **Этап 2 (GitHub Actions + SMTP) — развёрнут и подтверждён живым запуском:**
    - Репозиторий: `https://github.com/cerikopik-v2/audit-report` (ветка `main`).
    - Workflow `.github/workflows/generate-report.yml` успешно генерирует PDF и отправляет на корпоративную почту через Exchange (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`).
-3. **WordPress-плагин (`wordpress/briz-audit-report/`, v1.0.1):**
+3. **WordPress-плагин (`wordpress/briz-audit-report/`, v1.0.2, хранится локально):**
+   - Исходники плагина, архив `wordpress/briz-audit-report.zip`, `scripts/build_wp_plugin_zip.py` и `tests/wp_plugin_smoke.php` исключены из Git через `.gitignore` и хранятся только локально (в GitHub-репозитории оставлен только Python-генератор PDF).
    - Усилен для Linux + Apache + PHP 8.5.12 (защита от повторного `include`, отложенная инициализация на `plugins_loaded`, строгие проверки типов, безопасный разбор не-JSON ответов, стилизация уведомления для гостей).
-   - Пересобран POSIX-архив `wordpress/briz-audit-report.zip` через `python scripts/build_wp_plugin_zip.py` (в `.gitignore`).
-   - Добавлен smoke-тест `tests/wp_plugin_smoke.php` и CI workflow `.github/workflows/lint-wp-plugin.yml` (PHP 7.4 / 8.3 / 8.5).
-   - Ещё **не активирован** на `https://life.burservis.ru` (требуется очистить возможные следы v1.0.0 в `wp-content/plugins/` и загрузить v1.0.1).
+   - Заголовок выбора изменён на «1. Выберите тип проверки», стили кнопки отправки изолированы от темы WordPress (выравнивание по центру, цвета `#ce0e2d` / `#ad0b25` / `#8f091e` и `#ffffff`).
+   - Установлен и подтверждён живым сквозным тестом **P1** на `https://life.burservis.ru` (подключение к GitHub активно, форма запущена, PDF пришёл на почту); архив `wordpress/briz-audit-report.zip` пересобран до `v1.0.2` через `python scripts/build_wp_plugin_zip.py`.
 
 ---
 
 ## 2. Пул задач (по приоритетам)
 
-- **P1 — Запуск фронтенда на `life.burservis.ru`:**
-  1. Выпустить Fine-grained GitHub PAT для `cerikopik-v2/audit-report` с единственным правом `Actions: Read and write` (`DEPLOY.md`, Шаг 4).
-  2. Установить и активировать `wordpress/briz-audit-report.zip` на `https://life.burservis.ru` (`DEPLOY.md`, Шаг 5).
-  3. Заполнить «Настройки → Отчёты БРИЗ» и проверить кнопкой «Проверить подключение к GitHub».
-  4. Добавить шорткод `[briz_audit_report]` на страницу для авторизованных сотрудников и выполнить сквозной тест: WordPress → GitHub Actions → PDF на почту.
+- **P1 — Запуск фронтенда на `life.burservis.ru` (ВЫПОЛНЕНО, остаётся обновить архив до `v1.0.2` с UI-правками):**
+  - PAT выпущен, плагин подключён к GitHub (`Workflow «Generate БРИЗ PDF Report» найден (статус: active)`), сквозной тест `WordPress → GitHub Actions → PDF на почту` успешно пройден.
+  - Загрузить обновлённый `wordpress/briz-audit-report.zip` (`v1.0.2` — «Выберите тип проверки» + изоляция кнопки от стилей темы).
 - **P2 — Сквозная проверка всех сценариев через форму WP:**
   - Аудит (`3934` / `3999` с Приложением 1).
   - Инструмент с чек-листом (`10003`).
@@ -39,13 +37,13 @@
 
 ## 3. Известные особенности и грабли
 
-- **Сборка ZIP-архива WordPress-плагина на Windows:** никогда не использовать PowerShell `Compress-Archive` — он пишет Windows-обратные слэши `\` в сырые заголовки ZIP, из-за чего WordPress на Linux не может корректно распаковать и активировать плагин. Всегда собирать через `python scripts/build_wp_plugin_zip.py` (и проверять CI-прогон `.github/workflows/lint-wp-plugin.yml` на PHP 8.5 перед выкладкой).
+- **Сборка ZIP-архива WordPress-плагина на Windows:** никогда не использовать PowerShell `Compress-Archive` — он пишет Windows-обратные слэши `\` в сырые заголовки ZIP, из-за чего WordPress на Linux не может корректно распаковать и активировать плагин. Всегда собирать через `python scripts/build_wp_plugin_zip.py`.
 - **ESET SSL Filter на локальном ПК:** в локальном `.env` задано `BRIZ_SSL_VERIFY=false` только для запуска с Windows; в `.github/workflows/generate-report.yml` жёстко стоит `BRIZ_SSL_VERIFY: "true"`.
 - **Ссылки на вложения в PDF:** нельзя ставить прямой `/api/files/{id}` — без куки `briz.burworld.ru` браузер получает `HTTP 401`. Использовать только обёртку `/bff/login?redirect_uri=...` (уже реализовано в `src/models.py`).
 - **SMTP-секреты в GitHub:** унифицированы с `cms-docs-agent`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`. Переменные `SMTP_USE_TLS` / `SMTP_USE_SSL` не используются — режим SSL (465) или STARTTLS (587) определяется автоматически по порту.
 - **Порядок блоков в PDF:** «Подписи сторон» всегда идут **последним** блоком документа (после «Приложения 1»).
 - **Регламент документации:** после каждой правки кода/шаблона/интеграции обязательно обновлять `PROJECT.md`, `API.md` (если менялась работа с API) и `CHANGELOG.md`.
-- **Безопасность Git:** никогда не коммитить `.env`, `.venv/`, `output/`, `wordpress/*.zip` и не печатать в консоль/логи пароли и токены.
+- **Безопасность Git:** никогда не коммитить `.env`, `.venv/`, `output/`, `wordpress/` (включая `wordpress/*.zip`) и не печатать в консоль/логи пароли и токены.
 
 ---
 

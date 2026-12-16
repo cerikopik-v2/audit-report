@@ -21,5 +21,7 @@ api_dumps/
 .DS_Store
 Thumbs.db
 
-# Packaged WordPress plugin archives (rebuilt locally when needed)
-wordpress/*.zip
+# WordPress plugin & local WP helper tools (kept locally, not pushed to GitHub)
+wordpress/
+scripts/build_wp_plugin_zip.py
+tests/wp_plugin_smoke.php

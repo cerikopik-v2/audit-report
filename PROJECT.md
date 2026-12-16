@@ -26,11 +26,10 @@
 Audit-report/
 ├── .env                  # Локальные секреты (не в git)
 ├── .env.example          # Шаблон переменных окружения
-├── .gitignore            # Исключения git (.env, .venv, output, tmp, api_dumps, wordpress/*.zip)
+├── .gitignore            # Исключения git (.env, .venv, output, tmp, api_dumps, wordpress/, локальные WP-утилиты)
 ├── .github/
 │   └── workflows/
-│       ├── generate-report.yml  # GitHub Actions workflow (workflow_dispatch → PDF → SMTP)
-│       └── lint-wp-plugin.yml   # Проверка PHP 7.4/8.3/8.5 (php -l, smoke-тест) и POSIX ZIP плагина
+│       └── generate-report.yml  # GitHub Actions workflow (workflow_dispatch → PDF → SMTP)
 ├── requirements.txt      # Python-зависимости (jinja2, playwright)
 ├── PROJECT.md            # Архитектура, структура и инструкции (этот файл)
 ├── API.md                # Справочник эндпоинтов, авторизации и моделей БРИЗ
@@ -38,16 +37,16 @@ Audit-report/
 ├── NEXT-SESSION.md       # Точка входа и контекст для продолжения в новой сессии
 ├── CHANGELOG.md          # Хронология изменений проекта
 ├── scripts/
-│   └── build_wp_plugin_zip.py   # Сборщик POSIX-архива wordpress/briz-audit-report.zip (без обратных слэшей)
+│   └── build_wp_plugin_zip.py   # Сборщик POSIX-архива wordpress/briz-audit-report.zip (локально, не в git)
 ├── tests/
-│   └── wp_plugin_smoke.php      # Автономный smoke-тест плагина для PHP 7.4–8.5
+│   └── wp_plugin_smoke.php      # Автономный smoke-тест плагина для PHP 7.4–8.5 (локально, не в git)
 ├── assets/
 │   ├── logo.png          # Белый корпоративный логотип БУРСЕРВИС для шапки PDF
 │   └── README.md         # Инструкция по размещению логотипа (logo.png / logo.svg)
 ├── templates/
 │   └── report.html       # Jinja2 HTML/CSS шаблон A4 PDF-отчёта
 ├── wordpress/
-│   └── briz-audit-report/       # Плагин WordPress для life.burservis.ru ([briz_audit_report])
+│   └── briz-audit-report/       # Плагин WordPress для life.burservis.ru (локально, не в git)
 │       ├── briz-audit-report.php
 │       ├── readme.txt
 │       └── assets/
