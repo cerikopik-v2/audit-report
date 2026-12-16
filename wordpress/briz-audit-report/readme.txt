@@ -1,7 +1,7 @@
 === БРИЗ — Генератор PDF-отчётов ===
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 
 Плагин добавляет форму [briz_audit_report] для авторизованных сотрудников портала life.burservis.ru.
 После ввода номера проверки WordPress запускает GitHub Actions workflow, который формирует PDF из БРИЗ и отправляет его на email пользователя.

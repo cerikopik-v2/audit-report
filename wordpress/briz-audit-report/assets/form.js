@@ -52,8 +52,12 @@
         })
       })
         .then(function (resp) {
-          return resp.json().then(function (data) {
-            return { ok: resp.ok, data: data };
+          return resp.text().then(function (text) {
+            var data = null;
+            try {
+              data = JSON.parse(text);
+            } catch (e) {}
+            return { ok: resp.ok, status: resp.status, data: data };
           });
         })
         .then(function (result) {
@@ -65,7 +69,7 @@
           } else {
             var errMsg =
               (result.data && result.data.message) ||
-              "Не удалось отправить запрос. Попробуйте позже.";
+              "Ошибка сервера (HTTP " + result.status + "). Попробуйте позже.";
             showStatus("error", errMsg);
           }
         })

@@ -13,9 +13,11 @@
 2. **Этап 2 (GitHub Actions + SMTP) — развёрнут и подтверждён живым запуском:**
    - Репозиторий: `https://github.com/cerikopik-v2/audit-report` (ветка `main`).
    - Workflow `.github/workflows/generate-report.yml` успешно генерирует PDF и отправляет на корпоративную почту через Exchange (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`).
-3. **WordPress-плагин (`wordpress/briz-audit-report/`):**
-   - Собран и упакован локально в `wordpress/briz-audit-report.zip` (в `.gitignore`, пересобирается при необходимости через `Compress-Archive`).
-   - Ещё **не установлен** на `https://life.burservis.ru`.
+3. **WordPress-плагин (`wordpress/briz-audit-report/`, v1.0.1):**
+   - Усилен для Linux + Apache + PHP 8.5.12 (защита от повторного `include`, отложенная инициализация на `plugins_loaded`, строгие проверки типов, безопасный разбор не-JSON ответов, стилизация уведомления для гостей).
+   - Пересобран POSIX-архив `wordpress/briz-audit-report.zip` через `python scripts/build_wp_plugin_zip.py` (в `.gitignore`).
+   - Добавлен smoke-тест `tests/wp_plugin_smoke.php` и CI workflow `.github/workflows/lint-wp-plugin.yml` (PHP 7.4 / 8.3 / 8.5).
+   - Ещё **не активирован** на `https://life.burservis.ru` (требуется очистить возможные следы v1.0.0 в `wp-content/plugins/` и загрузить v1.0.1).
 
 ---
 
@@ -37,6 +39,7 @@
 
 ## 3. Известные особенности и грабли
 
+- **Сборка ZIP-архива WordPress-плагина на Windows:** никогда не использовать PowerShell `Compress-Archive` — он пишет Windows-обратные слэши `\` в сырые заголовки ZIP, из-за чего WordPress на Linux не может корректно распаковать и активировать плагин. Всегда собирать через `python scripts/build_wp_plugin_zip.py` (и проверять CI-прогон `.github/workflows/lint-wp-plugin.yml` на PHP 8.5 перед выкладкой).
 - **ESET SSL Filter на локальном ПК:** в локальном `.env` задано `BRIZ_SSL_VERIFY=false` только для запуска с Windows; в `.github/workflows/generate-report.yml` жёстко стоит `BRIZ_SSL_VERIFY: "true"`.
 - **Ссылки на вложения в PDF:** нельзя ставить прямой `/api/files/{id}` — без куки `briz.burworld.ru` браузер получает `HTTP 401`. Использовать только обёртку `/bff/login?redirect_uri=...` (уже реализовано в `src/models.py`).
 - **SMTP-секреты в GitHub:** унифицированы с `cms-docs-agent`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`. Переменные `SMTP_USE_TLS` / `SMTP_USE_SSL` не используются — режим SSL (465) или STARTTLS (587) определяется автоматически по порту.

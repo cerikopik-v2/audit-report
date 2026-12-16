@@ -1,5 +1,24 @@
 # Журнал изменений (CHANGELOG)
 
+## 2026-12-16 — Исправление упаковки WordPress-плагина (POSIX ZIP), усиление под PHP 8.5 и CI-проверки
+
+### Исправлено
+- Устранена причина сбоя активации плагина на Linux-сервере WordPress (`life.burservis.ru`): архив `wordpress/briz-audit-report.zip`, ранее собранный через PowerShell `Compress-Archive`, содержал Windows-обратные слэши `\` в сырых заголовках ZIP.
+- Плагин `wordpress/briz-audit-report/briz-audit-report.php` обновлён до версии `1.0.1` (`Requires at least: 5.8`, совместимость с PHP 7.4–8.5.12):
+  - добавлены защиты `defined()` для констант и `class_exists(..., false)` для класса от фатальной ошибки при повторном подключении файла;
+  - инициализация перенесена на хук `plugins_loaded`;
+  - обращение к `BRIZ_GITHUB_TOKEN` переведено на `constant('BRIZ_GITHUB_TOKEN')`;
+  - добавлены строгие проверки типов (`is_string` / `is_scalar` / `is_object` / `get_permalink()`) в `sanitize_settings()`, `render_settings_page()`, `render_shortcode()`, `handle_test_connection()` и `handle_report_request()`;
+  - CSS `briz-audit-report-form` теперь подключается и для неавторизованных пользователей (блок `.briz-report-auth-notice`);
+  - в `assets/form.js` и встроенном JS страницы настроек разбор ответа переведён на безопасный `text()` + `try { JSON.parse(...) }` с выводом реального HTTP-кода ошибки сервера.
+- В `wordpress/briz-audit-report/readme.txt` обновлён `Stable tag: 1.0.1`.
+
+### Добавлено
+- `scripts/build_wp_plugin_zip.py` — сборщик и бинарный верификатор (проверка LFH/CDH заголовков, Unix-прав `0755`/`0644`, LF-окончаний строк и отсутствия BOM) для `wordpress/briz-audit-report.zip`.
+- `tests/wp_plugin_smoke.php` — автономный smoke-тест плагина (включая проверку двойного `require`, строгого режима `E_ALL` с конвертацией deprecation/warning в исключения и граничных входных данных).
+- `.github/workflows/lint-wp-plugin.yml` — GitHub Actions workflow для синтаксической проверки `php -l` и smoke-теста на PHP `7.4`, `8.3` и `8.5`, а также проверки сборки POSIX ZIP.
+- Обновлены `PROJECT.md`, `DEPLOY.md`, `NEXT-SESSION.md` и `CHANGELOG.md`.
+
 ## 2026-12-16 — Подтверждение работы GitHub Actions + SMTP и подготовка хендоффа
 
 ### Проверено и добавлено

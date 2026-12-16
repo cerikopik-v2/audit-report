@@ -2,17 +2,26 @@
 /**
  * Plugin Name:       БРИЗ — Генератор PDF-отчётов
  * Description:       Форма заказа корпоративных PDF-отчётов по аудитам и инструментам для руководителей из БРИЗ через GitHub Actions с отправкой на корпоративную почту.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Author:            БурСервис
+ * Requires at least: 5.8
  * Requires PHP:      7.4
  * Text Domain:       briz-audit-report
  */
 
 defined('ABSPATH') || exit;
 
-define('BRIZ_AUDIT_REPORT_VERSION', '1.0.0');
-define('BRIZ_AUDIT_REPORT_OPTION', 'briz_audit_report_settings');
-define('BRIZ_AUDIT_REPORT_URL', plugin_dir_url(__FILE__));
+if (!defined('BRIZ_AUDIT_REPORT_VERSION')) {
+    define('BRIZ_AUDIT_REPORT_VERSION', '1.0.1');
+}
+if (!defined('BRIZ_AUDIT_REPORT_OPTION')) {
+    define('BRIZ_AUDIT_REPORT_OPTION', 'briz_audit_report_settings');
+}
+if (!defined('BRIZ_AUDIT_REPORT_URL')) {
+    define('BRIZ_AUDIT_REPORT_URL', plugin_dir_url(__FILE__));
+}
+
+if (!class_exists('Briz_Audit_Report_Plugin', false)) {
 
 final class Briz_Audit_Report_Plugin {
 
@@ -52,11 +61,19 @@ final class Briz_Audit_Report_Plugin {
         return wp_parse_args($saved, $this->get_defaults());
     }
 
+    private function has_token_constant() {
+        return defined('BRIZ_GITHUB_TOKEN')
+            && is_string(constant('BRIZ_GITHUB_TOKEN'))
+            && '' !== trim((string) constant('BRIZ_GITHUB_TOKEN'));
+    }
+
     private function get_effective_token($settings) {
-        if (defined('BRIZ_GITHUB_TOKEN') && is_string(BRIZ_GITHUB_TOKEN) && '' !== trim(BRIZ_GITHUB_TOKEN)) {
-            return trim(BRIZ_GITHUB_TOKEN);
+        if ($this->has_token_constant()) {
+            return trim((string) constant('BRIZ_GITHUB_TOKEN'));
         }
-        return isset($settings['github_token']) ? trim((string) $settings['github_token']) : '';
+        return isset($settings['github_token']) && is_string($settings['github_token'])
+            ? trim($settings['github_token'])
+            : '';
     }
 
     public function register_settings_page() {
@@ -86,35 +103,42 @@ final class Briz_Audit_Report_Plugin {
         $defaults = $this->get_defaults();
         $input    = is_array($input) ? $input : [];
 
-        $repo = isset($input['github_repo']) ? trim(sanitize_text_field($input['github_repo']), " \t\n\r\0\x0B/") : '';
+        $repo_raw = isset($input['github_repo']) && is_string($input['github_repo']) ? $input['github_repo'] : '';
+        $repo     = trim(sanitize_text_field($repo_raw), " \t\n\r\0\x0B/");
         if (!preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $repo)) {
             $repo = $defaults['github_repo'];
         }
 
-        $branch = isset($input['github_branch']) ? trim(sanitize_text_field($input['github_branch'])) : '';
+        $branch_raw = isset($input['github_branch']) && is_string($input['github_branch']) ? $input['github_branch'] : '';
+        $branch     = trim(sanitize_text_field($branch_raw));
         if ('' === $branch) {
             $branch = $defaults['github_branch'];
         }
 
-        $workflow = isset($input['github_workflow']) ? sanitize_file_name($input['github_workflow']) : '';
+        $workflow_raw = isset($input['github_workflow']) && is_string($input['github_workflow']) ? $input['github_workflow'] : '';
+        $workflow     = sanitize_file_name($workflow_raw);
         if ('' === $workflow) {
             $workflow = $defaults['github_workflow'];
         }
 
         $clear_token = !empty($input['clear_github_token']);
-        $new_token   = isset($input['github_token']) ? trim((string) $input['github_token']) : '';
+        $new_token   = isset($input['github_token']) && is_string($input['github_token']) ? trim($input['github_token']) : '';
         if ($clear_token) {
             $token = '';
         } elseif ('' !== $new_token) {
             $token = $new_token;
         } else {
-            $token = (string) $existing['github_token'];
+            $token = isset($existing['github_token']) && is_string($existing['github_token']) ? $existing['github_token'] : '';
         }
 
-        $domains_raw = isset($input['allowed_domains']) ? strtolower(sanitize_text_field($input['allowed_domains'])) : '';
+        $domains_raw = isset($input['allowed_domains']) && is_string($input['allowed_domains'])
+            ? strtolower(sanitize_text_field($input['allowed_domains']))
+            : '';
         $domains     = array_filter(array_map('trim', explode(',', $domains_raw)));
 
-        $cooldown = isset($input['cooldown_seconds']) ? (int) $input['cooldown_seconds'] : $defaults['cooldown_seconds'];
+        $cooldown = isset($input['cooldown_seconds']) && is_scalar($input['cooldown_seconds'])
+            ? (int) $input['cooldown_seconds']
+            : $defaults['cooldown_seconds'];
         $cooldown = max(0, min(300, $cooldown));
 
         return [
@@ -132,8 +156,14 @@ final class Briz_Audit_Report_Plugin {
             return;
         }
         $settings     = $this->get_settings();
-        $has_const    = defined('BRIZ_GITHUB_TOKEN') && '' !== trim((string) BRIZ_GITHUB_TOKEN);
-        $has_saved    = '' !== trim((string) $settings['github_token']);
+        $has_const    = $this->has_token_constant();
+        $saved_token  = isset($settings['github_token']) && is_string($settings['github_token']) ? $settings['github_token'] : '';
+        $has_saved    = '' !== trim($saved_token);
+        $github_repo  = isset($settings['github_repo']) && is_string($settings['github_repo']) ? $settings['github_repo'] : '';
+        $github_branch = isset($settings['github_branch']) && is_string($settings['github_branch']) ? $settings['github_branch'] : '';
+        $github_wf    = isset($settings['github_workflow']) && is_string($settings['github_workflow']) ? $settings['github_workflow'] : '';
+        $domains_val  = isset($settings['allowed_domains']) && is_string($settings['allowed_domains']) ? $settings['allowed_domains'] : '';
+        $cooldown_val = isset($settings['cooldown_seconds']) && is_scalar($settings['cooldown_seconds']) ? (int) $settings['cooldown_seconds'] : 15;
         $test_url     = esc_url_raw(rest_url('briz-report/v1/test-connection'));
         $rest_nonce   = wp_create_nonce('wp_rest');
         ?>
@@ -147,20 +177,20 @@ final class Briz_Audit_Report_Plugin {
                     <tr>
                         <th scope="row"><label for="briz_github_repo">Репозиторий GitHub</label></th>
                         <td>
-                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[github_repo]" id="briz_github_repo" type="text" class="regular-text" value="<?php echo esc_attr($settings['github_repo']); ?>" required />
+                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[github_repo]" id="briz_github_repo" type="text" class="regular-text" value="<?php echo esc_attr($github_repo); ?>" required />
                             <p class="description">Формат: <code>owner/repo</code> (например, <code>cerikopik-v2/audit-report</code>).</p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="briz_github_branch">Ветка</label></th>
                         <td>
-                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[github_branch]" id="briz_github_branch" type="text" class="regular-text" value="<?php echo esc_attr($settings['github_branch']); ?>" required />
+                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[github_branch]" id="briz_github_branch" type="text" class="regular-text" value="<?php echo esc_attr($github_branch); ?>" required />
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="briz_github_workflow">Файл workflow</label></th>
                         <td>
-                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[github_workflow]" id="briz_github_workflow" type="text" class="regular-text" value="<?php echo esc_attr($settings['github_workflow']); ?>" required />
+                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[github_workflow]" id="briz_github_workflow" type="text" class="regular-text" value="<?php echo esc_attr($github_wf); ?>" required />
                             <p class="description">Имя файла из папки <code>.github/workflows/</code> (по умолчанию <code>generate-report.yml</code>).</p>
                         </td>
                     </tr>
@@ -184,14 +214,14 @@ final class Briz_Audit_Report_Plugin {
                     <tr>
                         <th scope="row"><label for="briz_allowed_domains">Разрешённые домены email</label></th>
                         <td>
-                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[allowed_domains]" id="briz_allowed_domains" type="text" class="regular-text" value="<?php echo esc_attr($settings['allowed_domains']); ?>" placeholder="burservis.ru, burworld.ru" />
+                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[allowed_domains]" id="briz_allowed_domains" type="text" class="regular-text" value="<?php echo esc_attr($domains_val); ?>" placeholder="burservis.ru, burworld.ru" />
                             <p class="description">Необязательно. Если указано через запятую, отчёты будут отправляться только на указанные корпоративные домены.</p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="briz_cooldown_seconds">Пауза между запросами (сек)</label></th>
                         <td>
-                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[cooldown_seconds]" id="briz_cooldown_seconds" type="number" min="0" max="300" class="small-text" value="<?php echo esc_attr((string) $settings['cooldown_seconds']); ?>" />
+                            <input name="<?php echo esc_attr(BRIZ_AUDIT_REPORT_OPTION); ?>[cooldown_seconds]" id="briz_cooldown_seconds" type="number" min="0" max="300" class="small-text" value="<?php echo esc_attr((string) $cooldown_val); ?>" />
                             <p class="description">Защита от случайных повторных нажатий одним пользователем (0–300 сек).</p>
                         </td>
                     </tr>
@@ -202,7 +232,7 @@ final class Briz_Audit_Report_Plugin {
 
             <hr />
             <h2>Проверка подключения к GitHub</h2>
-            <p>После сохранения настроек нажмите кнопку ниже, чтобы убедиться, что токен видит workflow <code><?php echo esc_html($settings['github_workflow']); ?></code>.</p>
+            <p>После сохранения настроек нажмите кнопку ниже, чтобы убедиться, что токен видит workflow <code><?php echo esc_html($github_wf); ?></code>.</p>
             <button type="button" id="briz-test-github" class="button button-secondary">Проверить подключение к GitHub</button>
             <span id="briz-test-result" style="margin-left:10px;font-weight:600;"></span>
 
@@ -223,14 +253,24 @@ final class Briz_Audit_Report_Plugin {
                             'Content-Type': 'application/json'
                         }
                     })
-                    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+                    .then(function (r) {
+                        return r.text().then(function (t) {
+                            var d = null;
+                            try {
+                                d = JSON.parse(t);
+                            } catch (e) {}
+                            return { ok: r.ok, status: r.status, data: d };
+                        });
+                    })
                     .then(function (res) {
                         if (res.ok && res.data && res.data.success) {
                             out.style.color = '#065F46';
                             out.textContent = res.data.message;
                         } else {
                             out.style.color = '#B91C1C';
-                            out.textContent = (res.data && res.data.message) ? res.data.message : 'Ошибка проверки';
+                            out.textContent = (res.data && res.data.message)
+                                ? res.data.message
+                                : ('Ошибка сервера (HTTP ' + res.status + ')');
                         }
                     })
                     .catch(function () {
@@ -261,13 +301,18 @@ final class Briz_Audit_Report_Plugin {
         );
     }
 
-    public function render_shortcode() {
+    public function render_shortcode($atts = [], $content = null) {
+        wp_enqueue_style('briz-audit-report-form');
+
         if (!is_user_logged_in()) {
-            $login_url = wp_login_url(get_permalink());
+            $redirect_url = get_permalink();
+            if (!is_string($redirect_url)) {
+                $redirect_url = '';
+            }
+            $login_url = wp_login_url($redirect_url);
             return '<div class="briz-report-auth-notice">Для формирования отчёта необходимо <a href="' . esc_url($login_url) . '">войти в систему</a>.</div>';
         }
 
-        wp_enqueue_style('briz-audit-report-form');
         wp_enqueue_script('briz-audit-report-form');
 
         wp_localize_script(
@@ -280,8 +325,10 @@ final class Briz_Audit_Report_Plugin {
         );
 
         $user       = wp_get_current_user();
-        $user_name  = $user->display_name ? $user->display_name : $user->user_login;
-        $user_email = trim((string) $user->user_email);
+        $display    = isset($user->display_name) && is_string($user->display_name) ? $user->display_name : '';
+        $login      = isset($user->user_login) && is_string($user->user_login) ? $user->user_login : '';
+        $user_name  = '' !== $display ? $display : $login;
+        $user_email = isset($user->user_email) && is_string($user->user_email) ? trim($user->user_email) : '';
 
         ob_start();
         ?>
@@ -385,8 +432,9 @@ final class Briz_Audit_Report_Plugin {
             return new WP_Error('missing_token', 'Не задан GitHub Token в настройках плагина.', ['status' => 400]);
         }
 
-        $repo     = $settings['github_repo'];
-        $workflow = rawurlencode($settings['github_workflow']);
+        $repo     = isset($settings['github_repo']) && is_string($settings['github_repo']) ? $settings['github_repo'] : '';
+        $wf_name_cfg = isset($settings['github_workflow']) && is_string($settings['github_workflow']) ? $settings['github_workflow'] : '';
+        $workflow = rawurlencode($wf_name_cfg);
         $url      = "https://api.github.com/repos/{$repo}/actions/workflows/{$workflow}";
 
         $resp = wp_remote_get(
@@ -438,7 +486,8 @@ final class Briz_Audit_Report_Plugin {
         }
 
         $user       = wp_get_current_user();
-        $user_email = sanitize_email((string) $user->user_email);
+        $raw_email  = isset($user->user_email) && is_string($user->user_email) ? $user->user_email : '';
+        $user_email = sanitize_email($raw_email);
         if ('' === $user_email || !is_email($user_email)) {
             return new WP_Error(
                 'missing_user_email',
@@ -447,8 +496,11 @@ final class Briz_Audit_Report_Plugin {
             );
         }
 
-        if ('' !== trim((string) $settings['allowed_domains'])) {
-            $allowed = array_filter(array_map('trim', explode(',', strtolower($settings['allowed_domains']))));
+        $allowed_domains = isset($settings['allowed_domains']) && is_string($settings['allowed_domains'])
+            ? trim($settings['allowed_domains'])
+            : '';
+        if ('' !== $allowed_domains) {
+            $allowed = array_filter(array_map('trim', explode(',', strtolower($allowed_domains))));
             $parts   = explode('@', strtolower($user_email));
             $domain  = count($parts) === 2 ? $parts[1] : '';
             if (!in_array($domain, $allowed, true)) {
@@ -460,12 +512,22 @@ final class Briz_Audit_Report_Plugin {
             }
         }
 
-        $params      = $request->get_json_params();
-        if (!is_array($params)) {
+        $params = [];
+        if (is_object($request) && method_exists($request, 'get_json_params')) {
+            $params = $request->get_json_params();
+        }
+        if (!is_array($params) && is_object($request) && method_exists($request, 'get_params')) {
             $params = $request->get_params();
         }
-        $entity_type = isset($params['entity_type']) ? sanitize_text_field((string) $params['entity_type']) : '';
-        $raw_number  = isset($params['record_number']) ? sanitize_text_field((string) $params['record_number']) : '';
+        if (!is_array($params)) {
+            $params = [];
+        }
+        $entity_type = isset($params['entity_type']) && is_scalar($params['entity_type'])
+            ? sanitize_text_field((string) $params['entity_type'])
+            : '';
+        $raw_number  = isset($params['record_number']) && is_scalar($params['record_number'])
+            ? sanitize_text_field((string) $params['record_number'])
+            : '';
 
         if (!in_array($entity_type, ['audits', 'management-tools'], true)) {
             return new WP_Error('invalid_type', 'Выберите корректный раздел проверки.', ['status' => 400]);
@@ -479,7 +541,7 @@ final class Briz_Audit_Report_Plugin {
             return new WP_Error('invalid_number', 'Укажите корректный числовой номер записи (например, 3934).', ['status' => 400]);
         }
 
-        $cooldown = (int) $settings['cooldown_seconds'];
+        $cooldown = isset($settings['cooldown_seconds']) && is_scalar($settings['cooldown_seconds']) ? (int) $settings['cooldown_seconds'] : 15;
         $cd_key   = 'briz_report_cd_' . (int) $user->ID;
         if ($cooldown > 0 && get_transient($cd_key)) {
             return new WP_Error(
@@ -489,13 +551,17 @@ final class Briz_Audit_Report_Plugin {
             );
         }
 
-        $requester_name = $user->display_name ? $user->display_name : $user->user_login;
-        $repo           = $settings['github_repo'];
-        $workflow       = rawurlencode($settings['github_workflow']);
+        $display        = isset($user->display_name) && is_string($user->display_name) ? $user->display_name : '';
+        $login          = isset($user->user_login) && is_string($user->user_login) ? $user->user_login : '';
+        $requester_name = '' !== $display ? $display : $login;
+        $repo           = isset($settings['github_repo']) && is_string($settings['github_repo']) ? $settings['github_repo'] : '';
+        $branch         = isset($settings['github_branch']) && is_string($settings['github_branch']) ? $settings['github_branch'] : 'main';
+        $wf_cfg         = isset($settings['github_workflow']) && is_string($settings['github_workflow']) ? $settings['github_workflow'] : '';
+        $workflow       = rawurlencode($wf_cfg);
         $dispatch_url   = "https://api.github.com/repos/{$repo}/actions/workflows/{$workflow}/dispatches";
 
         $payload = [
-            'ref'    => $settings['github_branch'],
+            'ref'    => $branch,
             'inputs' => [
                 'entity_type'     => $entity_type,
                 'record_number'   => $record_number,
@@ -503,6 +569,15 @@ final class Briz_Audit_Report_Plugin {
                 'requester_name'  => $requester_name,
             ],
         ];
+
+        $encoded_body = wp_json_encode($payload);
+        if (false === $encoded_body) {
+            return new WP_Error(
+                'json_encode_failed',
+                'Не удалось подготовить данные запроса.',
+                ['status' => 500]
+            );
+        }
 
         $resp = wp_remote_post(
             $dispatch_url,
@@ -515,7 +590,7 @@ final class Briz_Audit_Report_Plugin {
                     'Content-Type'         => 'application/json; charset=utf-8',
                     'User-Agent'           => 'LifeBurservis-WordPress/' . BRIZ_AUDIT_REPORT_VERSION,
                 ],
-                'body'    => wp_json_encode($payload),
+                'body'    => $encoded_body,
             ]
         );
 
@@ -549,4 +624,8 @@ final class Briz_Audit_Report_Plugin {
     }
 }
 
-Briz_Audit_Report_Plugin::instance();
+}
+
+if (class_exists('Briz_Audit_Report_Plugin', false)) {
+    add_action('plugins_loaded', ['Briz_Audit_Report_Plugin', 'instance']);
+}
