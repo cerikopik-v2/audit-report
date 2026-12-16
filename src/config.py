@@ -75,11 +75,11 @@ class SmtpConfig:
         load_dotenv()
         host = os.environ.get("SMTP_HOST", "").strip()
         port_raw = os.environ.get("SMTP_PORT", "587").strip() or "587"
-        username = os.environ.get("SMTP_USER", "").strip()
+        username = (os.environ.get("SMTP_USERNAME") or os.environ.get("SMTP_USER") or "").strip()
         password = os.environ.get("SMTP_PASSWORD", "").strip("\r\n")
-        mail_from = os.environ.get("SMTP_FROM", "").strip() or username
+        mail_from = (os.environ.get("SMTP_FROM_ADDRESS") or os.environ.get("SMTP_FROM") or "").strip() or username
         if not host or not mail_from:
-            raise ValueError("Для отправки почты должны быть заданы SMTP_HOST и SMTP_FROM/SMTP_USER.")
+            raise ValueError("Для отправки почты должны быть заданы SMTP_HOST и SMTP_FROM_ADDRESS/SMTP_USERNAME.")
         return cls(
             host=host,
             port=int(port_raw),

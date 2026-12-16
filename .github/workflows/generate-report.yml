@@ -53,10 +53,10 @@ jobs:
           BRIZ_PASSWORD: ${{ secrets.BRIZ_PASSWORD }}
           BRIZ_SSL_VERIFY: "true"
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || vars.SMTP_PORT || '587' }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_FROM_ADDRESS: ${{ secrets.SMTP_FROM_ADDRESS }}
           INPUT_ENTITY_TYPE: ${{ inputs.entity_type }}
           INPUT_RECORD_NUMBER: ${{ inputs.record_number }}
           INPUT_RECIPIENT_EMAIL: ${{ inputs.recipient_email }}

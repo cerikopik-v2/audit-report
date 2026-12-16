@@ -37,11 +37,11 @@ git push -u origin main
 | `BRIZ_BASE_URL` | Нет (по умолч. `https://briz.burworld.ru`) | `https://briz.burworld.ru` |
 | `BRIZ_USERNAME` | **Да** | Логин учётной записи для входа в БРИЗ (Keycloak) |
 | `BRIZ_PASSWORD` | **Да** | Пароль учётной записи БРИЗ |
-| `SMTP_HOST` | **Да** | Адрес корпоративного SMTP-сервера (напр. `smtp.burservis.ru` или `mail.burservis.ru`) |
+| `SMTP_HOST` | **Да** | Адрес корпоративного SMTP-сервера (напр. `mail.burservis.ru`) |
 | `SMTP_PORT` | Нет (по умолч. `587`) | `587` (авто-STARTTLS) или `465` (SSL) |
-| `SMTP_USER` | **Да** (если сервер требует авторизацию) | Логин SMTP-ящика для рассылки (напр. `briz-reports@burservis.ru`) |
+| `SMTP_USERNAME` | **Да** (если сервер требует авторизацию) | Логин SMTP-ящика для рассылки (напр. `life@burservis.ru`) |
 | `SMTP_PASSWORD` | **Да** (если сервер требует авторизацию) | Пароль от SMTP-ящика |
-| `SMTP_FROM` | **Да** | Адрес отправителя в заголовке письма (обычно совпадает с `SMTP_USER`) |
+| `SMTP_FROM_ADDRESS` | **Да** | Адрес отправителя в заголовке письма (напр. `life@burservis.ru`) |
 
 > Шифрование (SSL на порту `465` или STARTTLS на `587`/`25`) определяется автоматически, дополнительные переменные `SMTP_USE_TLS` / `SMTP_USE_SSL` не требуются. В GitHub Actions переменная `BRIZ_SSL_VERIFY` принудительно выставлена в `"true"`, так как раннер GitHub обращается к `briz.burworld.ru` напрямую без локального ESET SSL Filter.
 

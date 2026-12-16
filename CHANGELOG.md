@@ -1,5 +1,10 @@
 # Журнал изменений (CHANGELOG)
 
+## 2026-12-16 — Унификация имён SMTP-секретов с `cms-docs-agent`
+
+### Изменено
+- Переименованы SMTP-переменные в `generate-report.yml`, `src/config.py`, `.env.example`, `PROJECT.md` и `DEPLOY.md`: `SMTP_USERNAME` и `SMTP_FROM_ADDRESS` (с обратной совместимостью в `src/config.py` для старых имён `SMTP_USER`/`SMTP_FROM`).
+
 ## 2026-12-16 — Автоопределение TLS/SSL для SMTP и диагностика авторизации
 
 ### Изменено
