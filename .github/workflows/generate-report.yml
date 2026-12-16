@@ -1,0 +1,76 @@
+name: Generate БРИЗ PDF Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      entity_type:
+        description: "Раздел системы БРИЗ"
+        type: choice
+        required: true
+        default: "audits"
+        options:
+          - audits
+          - management-tools
+      record_number:
+        description: "Номер аудита или инструмента руководителя"
+        type: string
+        required: true
+      recipient_email:
+        description: "Email получателя PDF"
+        type: string
+        required: true
+      requester_name:
+        description: "ФИО инициатора запроса из WordPress"
+        type: string
+        required: false
+        default: ""
+
+jobs:
+  generate-and-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Playwright Chromium & system libraries
+        run: python -m playwright install --with-deps chromium
+
+      - name: Generate PDF report and send via SMTP
+        env:
+          BRIZ_BASE_URL: ${{ secrets.BRIZ_BASE_URL || 'https://briz.burworld.ru' }}
+          BRIZ_USERNAME: ${{ secrets.BRIZ_USERNAME }}
+          BRIZ_PASSWORD: ${{ secrets.BRIZ_PASSWORD }}
+          BRIZ_SSL_VERIFY: "true"
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_USE_TLS: ${{ secrets.SMTP_USE_TLS || 'true' }}
+          SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL || 'false' }}
+          INPUT_ENTITY_TYPE: ${{ inputs.entity_type }}
+          INPUT_RECORD_NUMBER: ${{ inputs.record_number }}
+          INPUT_RECIPIENT_EMAIL: ${{ inputs.recipient_email }}
+          INPUT_REQUESTER_NAME: ${{ inputs.requester_name }}
+        run: |
+          if [ -z "$INPUT_RECIPIENT_EMAIL" ]; then
+            echo "recipient_email is required" >&2
+            exit 1
+          fi
+          python -m src.cli \
+            --type "$INPUT_ENTITY_TYPE" \
+            --number "$INPUT_RECORD_NUMBER" \
+            --send-to "$INPUT_RECIPIENT_EMAIL" \
+            --requester-name "$INPUT_REQUESTER_NAME" \
+            --notify-error

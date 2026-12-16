@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ doc_title }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 13mm 18mm 13mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+      font-size: 9.2pt;
+      line-height: 1.42;
+      color: #111827;
+      background: #ffffff;
+    }
+
+    a {
+      color: #0F3A60;
+      text-decoration: underline;
+      text-decoration-color: #93B0CC;
+      text-underline-offset: 2px;
+    }
+
+    /* Header */
+    .doc-header {
+      margin-bottom: 14px;
+    }
+
+    .brand-bar {
+      background: #ce0e2d;
+      padding: 9px 14px;
+      border-radius: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      height: 20px;
+      width: auto;
+      max-width: 210px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .brand-fallback-text {
+      color: #FFFFFF;
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-bar-right {
+      color: #FFFFFF;
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 0 9px 0;
+      border-bottom: 2px solid #ce0e2d;
+    }
+
+    h1.doc-title {
+      margin: 0;
+      font-size: 15pt;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #0F172A;
+    }
+
+    .header-meta {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 8.5pt;
+      white-space: nowrap;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 7.8pt;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: #ECFDF5;
+      color: #065F46;
+      border-color: #A7F3D0;
+    }
+
+    .badge-warn {
+      background: #FFFBEB;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    .badge-info {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border-color: #BFDBFE;
+    }
+
+    .badge-danger {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-color: #FECACA;
+    }
+
+    .badge-neutral {
+      background: #F1F5F9;
+      color: #334155;
+      border-color: #CBD5E1;
+    }
+
+    /* Section headings */
+    .section {
+      margin-bottom: 16px;
+    }
+
+    h2.section-title {
+      margin: 0 0 8px 0;
+      padding: 4px 0 4px 9px;
+      border-left: 3px solid #0F3A60;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0F3A60;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    /* Passport table */
+    table.passport {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 8.8pt;
+    }
+
+    table.passport th,
+    table.passport td {
+      border: 1px solid #D5DCE4;
+      padding: 5px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    table.passport th {
+      width: 24%;
+      background: #F6F8FB;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    table.passport td {
+      width: 26%;
+      color: #111827;
+    }
+
+    .people-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+    }
+
+    .person-chip {
+      display: inline-block;
+      padding: 1.5px 7px;
+      font-size: 8.1pt;
+      line-height: 1.32;
+      color: #1E293B;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .text-boxes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .text-box {
+      border: 1px solid #D5DCE4;
+      background: #FAFBFD;
+      padding: 7px 10px;
+      border-radius: 3px;
+    }
+
+    .text-box-label {
+      font-size: 7.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 3px;
+      break-after: avoid;
+    }
+
+    .text-box-body {
+      white-space: pre-wrap;
+      font-size: 8.8pt;
+      color: #111827;
+    }
+
+    /* KPI summary strip */
+    .kpi-strip {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      break-inside: avoid;
+    }
+
+    .kpi-card {
+      flex: 1 1 0;
+      border: 1px solid #D5DCE4;
+      background: #F6F8FB;
+      padding: 6px 10px;
+      border-radius: 3px;
+    }
+
+    .kpi-label {
+      font-size: 7.6pt;
+      color: #526071;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0F3A60;
+      margin-top: 1px;
+    }
+
+    .kpi-sub {
+      font-size: 7.8pt;
+      color: #475569;
+    }
+
+    /* Data tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+    }
+
+    table.data-table thead {
+      display: table-header-group;
+    }
+
+    table.data-table tr {
+      break-inside: avoid;
+    }
+
+    table.data-table th {
+      background: #0F3A60;
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      padding: 5px 7px;
+      border: 1px solid #0F3A60;
+      font-size: 8pt;
+    }
+
+    table.data-table td {
+      padding: 5px 7px;
+      border: 1px solid #D5DCE4;
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) td {
+      background: #FAFBFD;
+    }
+
+    table.data-table.sub-table th {
+      background: #E8EEF5;
+      color: #0F3A60;
+      border-color: #CBD5E1;
+    }
+
+    /* Notice box */
+    .notice {
+      padding: 8px 11px;
+      border: 1px solid #D5DCE4;
+      border-left: 3px solid #64748B;
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    /* Non-conformance card */
+    .nc-card {
+      border: 1px solid #E3C3C9;
+      border-radius: 3px;
+      margin-bottom: 13px;
+      overflow: hidden;
+    }
+
+    .nc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #F8E3E7;
+      border-bottom: 1px solid #E3B8C0;
+      border-left: 3.5px solid #ce0e2d;
+      break-after: avoid;
+    }
+
+    .nc-head-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .nc-num {
+      font-weight: 700;
+      font-size: 9.5pt;
+      color: #8A1226;
+    }
+
+    .nc-num a {
+      color: #8A1226;
+      text-decoration-color: #D48A97;
+    }
+
+    .nc-tag {
+      font-size: 7.8pt;
+      color: #5C2831;
+      background: #FFFFFF;
+      border: 1px solid #E3B8C0;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .nc-head .badge-danger,
+    .nc-head .badge-ok,
+    .nc-head .badge-neutral,
+    .nc-head .badge-warn {
+      background: #FFFFFF;
+    }
+
+    .nc-head-date {
+      font-size: 8pt;
+      color: #6B343E;
+      white-space: nowrap;
+    }
+
+    .nc-body {
+      padding: 8px 10px;
+    }
+
+    .nc-desc {
+      font-size: 9.2pt;
+      color: #111827;
+      margin-bottom: 7px;
+      white-space: pre-wrap;
+    }
+
+    .nc-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 12px;
+      font-size: 8.2pt;
+      color: #334155;
+      padding: 6px 8px;
+      background: #FAFBFD;
+      border: 1px solid #E2E8F0;
+      margin-bottom: 8px;
+      break-inside: avoid;
+    }
+
+    .meta-lbl {
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    .extra-line {
+      font-size: 8.2pt;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .files-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 8px 0;
+    }
+
+    .file-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 8pt;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 3px;
+      color: #0F3A60;
+      text-decoration: none;
+    }
+
+    .sub-heading {
+      font-size: 8.3pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #0F3A60;
+      margin: 8px 0 4px 0;
+      break-after: avoid;
+    }
+
+    .reason-item {
+      padding: 5px 8px;
+      border-left: 2.5px solid #94A3B8;
+      background: #F8FAFC;
+      margin-bottom: 4px;
+      font-size: 8.5pt;
+      break-inside: avoid;
+    }
+
+    .ap-sub {
+      margin-top: 4px;
+      font-size: 8pt;
+      color: #334155;
+    }
+
+    /* Signatures */
+    .sig-section {
+      margin-top: 18px;
+      break-inside: avoid;
+    }
+
+    table.sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+    }
+
+    table.sig-table td {
+      width: 50%;
+      border: 1px solid #D5DCE4;
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+
+    .sig-role {
+      font-weight: 700;
+      color: #0F3A60;
+      margin-bottom: 3px;
+    }
+
+    .sig-name {
+      color: #111827;
+      margin-bottom: 18px;
+    }
+
+    .sig-line-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      font-size: 7.8pt;
+      color: #64748B;
+    }
+
+    .sig-line {
+      flex: 1 1 0;
+      border-top: 1px solid #475569;
+      padding-top: 2px;
+      text-align: center;
+    }
+
+    /* Appendix: parent attachments registry */
+    .appendix-section {
+      margin-top: 18px;
+    }
+
+    .appendix-page-break {
+      break-before: page;
+      margin-top: 0;
+    }
+
+    .appendix-note {
+      font-size: 8pt;
+      color: #526071;
+      margin: -3px 0 8px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    table.files-registry {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.2pt;
+    }
+
+    table.files-registry thead {
+      display: table-header-group;
+    }
+
+    table.files-registry tr {
+      break-inside: avoid;
+    }
+
+    table.files-registry th {
+      background: #F6F8FB;
+      color: #0F3A60;
+      font-weight: 600;
+      text-align: left;
+      padding: 4.5px 7px;
+      border: 1px solid #CBD5E1;
+      font-size: 7.9pt;
+    }
+
+    table.files-registry td {
+      padding: 4px 7px;
+      border: 1px solid #D5DCE4;
+      vertical-align: top;
+    }
+
+    table.files-registry tbody tr:nth-child(even) td {
+      background: #FAFBFD;
+    }
+
+    .file-link-name {
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <!-- Шапка документа -->
+  <header class="doc-header">
+    <div class="brand-bar">
+      <div>
+        {% if logo_data_uri %}
+          <img class="brand-logo" src="{{ logo_data_uri }}" alt="БурСервис" />
+        {% else %}
+          <span class="brand-fallback-text">БУРСЕРВИС</span>
+        {% endif %}
+      </div>
+      <div class="brand-bar-right">{{ module_label }} · Система БРИЗ</div>
+    </div>
+    <div class="title-bar">
+      <h1 class="doc-title">{{ doc_title }}</h1>
+      <div class="header-meta">
+        <span class="badge badge-{{ parent.status.tone }}">{{ parent.status.label }}</span>
+        <a href="{{ parent.url }}">Открыть запись в БРИЗ ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Раздел 1: Паспорт проверки -->
+  <section class="section">
+    <h2 class="section-title">1. Общие сведения</h2>
+    <table class="passport">
+      <tbody>
+        <tr>
+          <th>Тип проверки</th>
+          <td>{{ parent.check_type }}</td>
+          <th>Дата / период</th>
+          <td>{{ parent.period }}</td>
+        </tr>
+        <tr>
+          <th>Подразделение</th>
+          <td>{{ parent.department }}</td>
+          <th>Локация</th>
+          <td>{{ parent.location }}</td>
+        </tr>
+        <tr>
+          <th>{% if is_audit %}Ведущий аудитор{% else %}Инициатор{% endif %}</th>
+          <td><strong>{{ (parent.lead_auditor if is_audit else parent.initiator) or "—" }}</strong></td>
+          <th>Автор записи</th>
+          <td>{{ parent.created_by }}</td>
+        </tr>
+        <tr>
+          <th>Дата создания</th>
+          {% if parent.quality_or_safety %}
+            <td>{{ parent.created_at }}</td>
+            <th>Направление</th>
+            <td>{{ parent.quality_or_safety }}</td>
+          {% elif parent.organization %}
+            <td>{{ parent.created_at }}</td>
+            <th>Заказчик</th>
+            <td>{{ parent.organization }}</td>
+          {% else %}
+            <td colspan="3">{{ parent.created_at }}</td>
+          {% endif %}
+        </tr>
+        {% if parent.quality_or_safety and parent.organization %}
+        <tr>
+          <th>Заказчик</th>
+          <td colspan="3">{{ parent.organization }}</td>
+        </tr>
+        {% endif %}
+        {% if parent.meeting_topic %}
+        <tr>
+          <th>Тема совещания</th>
+          <td colspan="3"><strong>{{ parent.meeting_topic }}</strong></td>
+        </tr>
+        {% endif %}
+        {% if is_audit %}
+        <tr>
+          <th>Команда аудита{% if parent.team | length > 1 %} ({{ parent.team | length }}){% endif %}</th>
+          <td colspan="3">
+            {% if parent.team %}
+              <div class="people-list">
+                {% for name in parent.team %}<span class="person-chip">{{ name }}</span>{% endfor %}
+              </div>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <th>Участники{% if parent.participants | length > 1 %} ({{ parent.participants | length }}){% endif %}</th>
+          <td colspan="3">
+            {% if parent.participants %}
+              <div class="people-list">
+                {% for name in parent.participants %}<span class="person-chip">{{ name }}</span>{% endfor %}
+              </div>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endif %}
+        {% if parent.notified_employees %}
+        <tr>
+          <th>Ознакомляемые ({{ parent.notified_employees | length }})</th>
+          <td colspan="3">
+            <div class="people-list">
+              {% for name in parent.notified_employees %}<span class="person-chip">{{ name }}</span>{% endfor %}
+            </div>
+          </td>
+        </tr>
+        {% endif %}
+        {% if parent_files %}
+        <tr>
+          <th>Прикреплённые файлы</th>
+          <td colspan="3"><strong>{{ stats.parent_files_total }}</strong> шт. — <a href="#appendix-files">см. Приложение 1 ↓</a></td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+
+    {% if parent.goals or parent.results %}
+    <div class="text-boxes">
+      {% if parent.goals %}
+      <div class="text-box">
+        <div class="text-box-label">{% if is_meeting_protocol %}Повестка / цели{% else %}Цели проверки{% endif %}</div>
+        <div class="text-box-body">{{ parent.goals }}</div>
+      </div>
+      {% endif %}
+      {% if parent.results %}
+      <div class="text-box">
+        <div class="text-box-label">Итоги / выводы</div>
+        <div class="text-box-body">{{ parent.results }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="kpi-strip">
+      {% if not is_meeting_protocol %}
+      <div class="kpi-card">
+        <div class="kpi-label">Проверочных листов</div>
+        <div class="kpi-value">{{ stats.checklists_total }}</div>
+        {% if parent.compliance_percent is not none %}
+        <div class="kpi-sub">Соответствие: {{ parent.compliance_percent }}%</div>
+        {% endif %}
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Несоответствий</div>
+        <div class="kpi-value">{{ stats.nc_total }}</div>
+        <div class="kpi-sub">Закрыто: {{ stats.nc_closed }} ({{ stats.nc_closed_percent }}%)</div>
+      </div>
+      {% endif %}
+      <div class="kpi-card">
+        <div class="kpi-label">Мероприятий (ПД)</div>
+        <div class="kpi-value">{{ stats.ap_total }}</div>
+        <div class="kpi-sub">Закрыто: {{ stats.ap_closed }} ({{ stats.ap_closed_percent }}%)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Раздел 2: Проверочные листы (скрывается для Протокола совещания, если листов нет) -->
+  {% set show_checklists = checklists or (not is_meeting_protocol) %}
+  {% if show_checklists %}
+  <section class="section">
+    <h2 class="section-title">2. Проверочные листы</h2>
+    {% if checklists %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 44%;">Название проверочного листа</th>
+          <th style="width: 15%;">Статус</th>
+          <th style="width: 14%;">Отвечено</th>
+          <th style="width: 13%;">Нарушений</th>
+          <th style="width: 14%;">Соответствие</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cl in checklists %}
+        <tr>
+          <td>
+            {% if cl.url %}
+              <a href="{{ cl.url }}">{{ cl.name }}</a>
+            {% else %}
+              {{ cl.name }}
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ cl.status.tone }}">{{ cl.status.label }}</span></td>
+          <td>
+            {% if cl.total is not none %}
+              {{ cl.answered }} / {{ cl.total }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>{{ cl.non_conformances if cl.non_conformances is not none else "—" }}</td>
+          <td>
+            {% if cl.compliance_percent is not none %}
+              <strong>{{ cl.compliance_percent }}%</strong>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="notice">Проверка выполнена без проверочного листа.</div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <!-- Раздел 3: Основное содержание -->
+  {% set main_sec_num = 3 if show_checklists else 2 %}
+  {% if is_meeting_protocol %}
+  <section class="section">
+    <h2 class="section-title">{{ main_sec_num }}. План действий</h2>
+    {% if direct_action_plans %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 15%;">№ ПД</th>
+          <th style="width: 39%;">Мероприятие и выполнение</th>
+          <th style="width: 21%;">Ответственные</th>
+          <th style="width: 13%;">Срок / Факт</th>
+          <th style="width: 12%;">Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ap in direct_action_plans %}
+        <tr>
+          <td><a href="{{ ap.url }}"><strong>{{ ap.number }}</strong></a></td>
+          <td>
+            <div>{{ ap.description }}</div>
+            {% if ap.completion_description %}
+              <div class="ap-sub"><strong>Выполнено:</strong> {{ ap.completion_description }}</div>
+            {% endif %}
+            {% if ap.files %}
+              <div class="files-list">
+                {% for f in ap.files %}
+                  <a class="file-pill" href="{{ f.url }}">📎 {{ f.name }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </td>
+          <td>{{ ap.responsible }}</td>
+          <td>
+            <div>До {{ ap.due_to }}</div>
+            {% if ap.completed_at != "—" %}
+              <div class="ap-sub">Факт: {{ ap.completed_at }}</div>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ ap.status.tone }}">{{ ap.status.label }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="notice">По данному протоколу совещания мероприятия в план действий не добавлены.</div>
+    {% endif %}
+  </section>
+
+  {% else %}
+  <section class="section">
+    <h2 class="section-title">{{ main_sec_num }}. Несоответствия, причины и корректирующие мероприятия</h2>
+
+    {% if not non_conformances %}
+      <div class="notice">По результатам проверки несоответствия не выявлены.</div>
+    {% endif %}
+
+    {% for nc in non_conformances %}
+    <div class="nc-card">
+      <div class="nc-head">
+        <div class="nc-head-left">
+          <span class="nc-num">{{ loop.index }}. <a href="{{ nc.url }}">{{ nc.number }}</a></span>
+          <span class="badge badge-{{ nc.status.tone }}">{{ nc.status.label }}</span>
+          <span class="nc-tag">{{ nc.classification }}</span>
+          <span class="nc-tag">{{ nc.repeatability }}</span>
+        </div>
+        <span class="nc-head-date">Выявлено: {{ nc.detected_at }}</span>
+      </div>
+
+      <div class="nc-body">
+        <div class="nc-desc">{{ nc.description }}</div>
+
+        <div class="nc-meta-grid">
+          <div><span class="meta-lbl">Выявивший:</span> {{ nc.detected_by }}{% if nc.detected_by_additional %} (доп.: {{ nc.detected_by_additional }}){% endif %}</div>
+          <div><span class="meta-lbl">Контролирующее лицо:</span> {{ nc.supervisor }}</div>
+          <div><span class="meta-lbl">Закрыто:</span> {{ nc.closed_at if nc.closed_at else "—" }}</div>
+        </div>
+
+        {% if nc.question_text %}
+          <div class="extra-line"><span class="meta-lbl">Вопрос чек-листа:</span> {{ nc.question_text }}</div>
+        {% endif %}
+        {% if nc.internal_docs %}
+          <div class="extra-line"><span class="meta-lbl">Внутренние НТД:</span> {{ nc.internal_docs | join("; ") }}</div>
+        {% endif %}
+        {% if nc.external_docs %}
+          <div class="extra-line"><span class="meta-lbl">Внешние НТД:</span> {{ nc.external_docs | join("; ") }}</div>
+        {% endif %}
+
+        {% if nc.files %}
+          <div class="extra-line"><span class="meta-lbl">Вложения:</span></div>
+          <div class="files-list">
+            {% for f in nc.files %}
+              <a class="file-pill" href="{{ f.url }}">📎 {{ f.name }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Причины -->
+        <div class="sub-heading">Причины несоответствия</div>
+        {% if nc.reasons %}
+          {% for r in nc.reasons %}
+            <div class="reason-item">
+              <div>
+                <strong>{% if r.url %}<a href="{{ r.url }}">{{ r.number }}</a>{% else %}{{ r.number }}{% endif %}</strong>
+                · Категория: <strong>{{ r.category }}</strong>
+                · Коренная причина: {{ r.cause }}
+              </div>
+              {% if r.is_employee_violation %}
+                <div class="ap-sub">
+                  Нарушение сотрудника: {{ r.employee_name or "указано" }}
+                  {% if r.disciplinary_action %} · Мера: {{ r.disciplinary_action }}{% endif %}
+                  {% if r.compensation_amount %} · Удержание: {{ r.compensation_amount }}{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="extra-line" style="color:#64748B;">Причины не указаны.</div>
+        {% endif %}
+
+        <!-- План мероприятий -->
+        <div class="sub-heading">План корректирующих мероприятий</div>
+        {% if nc.action_plans %}
+          <table class="data-table sub-table">
+            <thead>
+              <tr>
+                <th style="width: 15%;">№ ПД</th>
+                <th style="width: 41%;">Мероприятие</th>
+                <th style="width: 20%;">Ответственные</th>
+                <th style="width: 12%;">Срок / Факт</th>
+                <th style="width: 12%;">Статус</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ap in nc.action_plans %}
+              <tr>
+                <td><a href="{{ ap.url }}"><strong>{{ ap.number }}</strong></a></td>
+                <td>
+                  <div>{{ ap.description }}</div>
+                  {% if ap.completion_description %}
+                    <div class="ap-sub"><strong>Выполнено:</strong> {{ ap.completion_description }}</div>
+                  {% endif %}
+                  {% if ap.files %}
+                    <div class="files-list">
+                      {% for f in ap.files %}
+                        <a class="file-pill" href="{{ f.url }}">📎 {{ f.name }}</a>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                  {% if ap.comments %}
+                    <div class="ap-sub"><strong>Комментарии:</strong> {{ ap.comments | join(" | ") }}</div>
+                  {% endif %}
+                </td>
+                <td>{{ ap.responsible }}</td>
+                <td>
+                  <div>До {{ ap.due_to }}</div>
+                  {% if ap.completed_at != "—" %}
+                    <div class="ap-sub">Факт: {{ ap.completed_at }}</div>
+                  {% endif %}
+                </td>
+                <td><span class="badge badge-{{ ap.status.tone }}">{{ ap.status.label }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="extra-line" style="color:#64748B;">Корректирующие мероприятия не назначены.</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if direct_action_plans %}
+      <div class="sub-heading" style="margin-top: 12px;">Дополнительные мероприятия (без привязки к несоответствию)</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 15%;">№ ПД</th>
+            <th style="width: 41%;">Мероприятие</th>
+            <th style="width: 20%;">Ответственные</th>
+            <th style="width: 12%;">Срок / Факт</th>
+            <th style="width: 12%;">Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ap in direct_action_plans %}
+          <tr>
+            <td><a href="{{ ap.url }}"><strong>{{ ap.number }}</strong></a></td>
+            <td>
+              <div>{{ ap.description }}</div>
+              {% if ap.completion_description %}
+                <div class="ap-sub"><strong>Выполнено:</strong> {{ ap.completion_description }}</div>
+              {% endif %}
+              {% if ap.files %}
+                <div class="files-list">
+                  {% for f in ap.files %}
+                    <a class="file-pill" href="{{ f.url }}">📎 {{ f.name }}</a>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </td>
+            <td>{{ ap.responsible }}</td>
+            <td>
+              <div>До {{ ap.due_to }}</div>
+              {% if ap.completed_at != "—" %}
+                <div class="ap-sub">Факт: {{ ap.completed_at }}</div>
+              {% endif %}
+            </td>
+            <td><span class="badge badge-{{ ap.status.tone }}">{{ ap.status.label }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if parent_files %}
+  <!-- Приложение 1: Файлы родительской записи -->
+  <section id="appendix-files" class="section appendix-section {% if parent_files | length >= 6 %}appendix-page-break{% endif %}">
+    <h2 class="section-title">Приложение 1. Прикреплённые файлы проверки ({{ parent_files | length }})</h2>
+    <div class="appendix-note">Ссылки открывают оригиналы файлов в системе БРИЗ (требуется активная корпоративная авторизация).</div>
+    <table class="files-registry">
+      <thead>
+        <tr>
+          <th style="width: 6%;">№</th>
+          <th style="width: 58%;">Наименование файла</th>
+          <th style="width: 14%;">Тип</th>
+          <th style="width: 11%;">Размер</th>
+          <th style="width: 11%;">Загружен</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in parent_files %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td class="file-link-name"><a href="{{ f.url }}">📎 {{ f.name }}</a></td>
+          <td>{{ f.type_label }}</td>
+          <td>{{ f.size_label }}</td>
+          <td>{{ f.uploaded_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <!-- Раздел подписей -->
+  <section class="sig-section">
+    <h2 class="section-title">{{ main_sec_num + 1 }}. Подписи сторон</h2>
+    <table class="sig-table">
+      <tbody>
+        <tr>
+          <td>
+            <div class="sig-role">{{ signatures.primary_role }}</div>
+            <div class="sig-name">{{ signatures.primary_name }}</div>
+            <div class="sig-line-row">
+              <div class="sig-line">подпись</div>
+              <div class="sig-line">дата</div>
+            </div>
+          </td>
+          <td>
+            <div class="sig-role">{{ signatures.secondary_role }}</div>
+            <div class="sig-name">{{ signatures.secondary_label }}</div>
+            <div class="sig-line-row">
+              <div class="sig-line">подпись / ФИО</div>
+              <div class="sig-line">дата</div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

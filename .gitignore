@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Generated reports & debug dumps
+output/
+tmp/
+*.pdf
+api_dumps/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+
+# Packaged WordPress plugin archives (rebuilt locally when needed)
+wordpress/*.zip
