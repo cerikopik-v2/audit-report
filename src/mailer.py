@@ -16,22 +16,35 @@ ENTITY_LABELS = {
 }
 
 
+def _authenticate_and_send(srv: smtplib.SMTP, smtp_cfg: SmtpConfig, msg: EmailMessage, mode: str) -> None:
+    """Log safe SMTP capabilities, authenticate (with AUTH LOGIN fallback), and send."""
+    auth_ext = srv.esmtp_features.get("auth", "none")
+    print(f"SMTP: {smtp_cfg.host}:{smtp_cfg.port} ({mode}), AUTH=[{auth_ext}]")
+    if smtp_cfg.username:
+        try:
+            srv.login(smtp_cfg.username, smtp_cfg.password)
+        except smtplib.SMTPAuthenticationError:
+            srv.login(smtp_cfg.username, smtp_cfg.password, initial_response_ok=False)
+    srv.send_message(msg)
+
+
 def _send_email(smtp_cfg: SmtpConfig, msg: EmailMessage) -> None:
-    """Send an EmailMessage using STARTTLS or SMTPS."""
+    """Send an EmailMessage auto-detecting SSL (port 465) or STARTTLS."""
     tls_ctx = ssl.create_default_context()
-    if smtp_cfg.use_ssl:
+    if smtp_cfg.port == 465:
         with smtplib.SMTP_SSL(smtp_cfg.host, smtp_cfg.port, context=tls_ctx, timeout=30) as srv:
-            if smtp_cfg.username:
-                srv.login(smtp_cfg.username, smtp_cfg.password)
-            srv.send_message(msg)
+            srv.ehlo()
+            _authenticate_and_send(srv, smtp_cfg, msg, mode="SSL")
         return
 
     with smtplib.SMTP(smtp_cfg.host, smtp_cfg.port, timeout=30) as srv:
-        if smtp_cfg.use_tls:
+        srv.ehlo()
+        mode = "PLAIN"
+        if srv.has_extn("starttls"):
             srv.starttls(context=tls_ctx)
-        if smtp_cfg.username:
-            srv.login(smtp_cfg.username, smtp_cfg.password)
-        srv.send_message(msg)
+            srv.ehlo()
+            mode = "STARTTLS"
+        _authenticate_and_send(srv, smtp_cfg, msg, mode=mode)
 
 
 def send_report_email(

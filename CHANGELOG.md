@@ -1,5 +1,12 @@
 # Журнал изменений (CHANGELOG)
 
+## 2026-12-16 — Автоопределение TLS/SSL для SMTP и диагностика авторизации
+
+### Изменено
+- Удалены переменные `SMTP_USE_TLS` и `SMTP_USE_SSL` из `src/config.py`, `src/mailer.py`, `.github/workflows/generate-report.yml`, `.env.example`, `PROJECT.md` и `DEPLOY.md`.
+- В `src/mailer.py`: реализовано автоматическое определение режима шифрования по порту (`465` → SSL, остальные → STARTTLS при поддержке сервером), добавлен fallback на 2-шаговый `AUTH LOGIN` (`initial_response_ok=False`) для совместимости с Exchange и безопасный вывод поддерживаемых методов `AUTH` в лог.
+- В `src/config.py`: очистка случайных переводов строки (`\r\n`) в конце `SMTP_PASSWORD`.
+
 ## 2026-12-16 — Этап 2: GitHub Actions workflow, плагин WordPress и инструкция по развёртыванию
 
 ### Добавлено

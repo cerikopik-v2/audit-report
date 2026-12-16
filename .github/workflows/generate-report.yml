@@ -57,8 +57,6 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
-          SMTP_USE_TLS: ${{ secrets.SMTP_USE_TLS || 'true' }}
-          SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL || 'false' }}
           INPUT_ENTITY_TYPE: ${{ inputs.entity_type }}
           INPUT_RECORD_NUMBER: ${{ inputs.record_number }}
           INPUT_RECIPIENT_EMAIL: ${{ inputs.recipient_email }}

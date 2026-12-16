@@ -97,7 +97,6 @@ python -m src.cli --type audits --number 3934 --output output/custom.pdf --send-
 | `BRIZ_USERNAME` | Логин пользователя Keycloak |
 | `BRIZ_PASSWORD` | Пароль пользователя Keycloak |
 | `BRIZ_SSL_VERIFY` | Проверка TLS (`true` в GitHub Actions, `false` локально за ESET SSL Filter) |
-| `SMTP_HOST`, `SMTP_PORT` | Адрес и порт корпоративного SMTP-сервера (напр. `587`) |
+| `SMTP_HOST`, `SMTP_PORT` | Адрес и порт корпоративного SMTP-сервера (порт `465` → SSL, `587`/`25` → авто-STARTTLS) |
 | `SMTP_USER`, `SMTP_PASSWORD` | Учётные данные SMTP |
 | `SMTP_FROM` | Адрес отправителя (если не задан, используется `SMTP_USER`) |
-| `SMTP_USE_TLS`, `SMTP_USE_SSL` | Режим шифрования SMTP (`STARTTLS` / `SMTPS`) |

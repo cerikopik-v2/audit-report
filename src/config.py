@@ -69,8 +69,6 @@ class SmtpConfig:
     username: str
     password: str
     mail_from: str
-    use_tls: bool = True
-    use_ssl: bool = False
 
     @classmethod
     def from_env(cls) -> "SmtpConfig":
@@ -78,10 +76,8 @@ class SmtpConfig:
         host = os.environ.get("SMTP_HOST", "").strip()
         port_raw = os.environ.get("SMTP_PORT", "587").strip() or "587"
         username = os.environ.get("SMTP_USER", "").strip()
-        password = os.environ.get("SMTP_PASSWORD", "")
+        password = os.environ.get("SMTP_PASSWORD", "").strip("\r\n")
         mail_from = os.environ.get("SMTP_FROM", "").strip() or username
-        use_tls = _parse_bool(os.environ.get("SMTP_USE_TLS"), default=True)
-        use_ssl = _parse_bool(os.environ.get("SMTP_USE_SSL"), default=False)
         if not host or not mail_from:
             raise ValueError("Для отправки почты должны быть заданы SMTP_HOST и SMTP_FROM/SMTP_USER.")
         return cls(
@@ -90,6 +86,4 @@ class SmtpConfig:
             username=username,
             password=password,
             mail_from=mail_from,
-            use_tls=use_tls,
-            use_ssl=use_ssl,
         )
